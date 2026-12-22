@@ -1,8 +1,300 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>大阪駅 8番のりば</title><style>*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#172b40;font:15px system-ui,sans-serif}main{max-width:950px;margin:auto;padding:18px}h1{font-size:25px;margin:0}h2{font-size:17px}section{background:white;border:1px solid #dbe4ed;border-radius:16px;padding:16px;margin:14px 0}button{font:inherit;border:1px solid #cbd5e1;background:white;color:inherit;border-radius:9px;padding:9px;cursor:pointer}button.active{background:#075985;color:white;border-color:#075985}.buttons{display:flex;flex-wrap:wrap;gap:7px}svg{width:100%;height:auto}svg text{font-family:system-ui,sans-serif}small{color:#526477}#result{background:#eaf5fb;padding:14px;border-radius:10px;margin-top:12px}#result strong{font-size:21px}a{color:#075985}.legend{font-size:12px;color:#526477} [hidden]{display:none!important}#modes button{flex:1;min-height:70px;font-weight:bold}#categories{margin:16px 0}#dest button{min-height:44px}button:focus-visible{outline:3px solid #e59b20} #result{background:#eaf5fb;text-align:center;padding:22px 8px;margin:0 0 18px}.destination{font-weight:700;font-size:16px}.direction{font-size:13px;color:#526477;margin-top:14px}.numbers{display:flex;justify-content:center;align-items:baseline;gap:7px;white-space:nowrap}.numbers b{font-size:clamp(44px,10vw,72px);line-height:1.3;color:#075985}.numbers span{font-size:19px;font-weight:600}.subhead{font-size:14px;color:#526477}.doorhead{display:flex;justify-content:space-between;margin:10px 0}.doors{display:flex;gap:12px;background:#e2e8f0;padding:12px;border-radius:10px}.door{flex:1;text-align:center;border:2px solid #94a3b8;border-radius:5px;padding:12px 2px;background:white}.door.selected{background:#075985;color:white;border-color:#075985;font-weight:bold}.route{list-style:none;counter-reset:step;padding:0;margin:0}.route li{counter-increment:step;position:relative;padding:0 0 22px 44px;min-height:48px}.route li:before{content:counter(step);position:absolute;left:0;top:0;background:#075985;color:white;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:bold}.route li:not(:last-child):after{content:'';position:absolute;left:13px;top:30px;bottom:2px;border-left:2px solid #cbd5e1}.route small{display:block;margin-top:4px}.route li:last-child{padding-bottom:0}@media(max-width:480px){main{padding:10px}section{padding:12px}h1{font-size:21px}}#dest button.line{border-color:var(--line);border-left:6px solid var(--line);background:color-mix(in srgb,var(--line) 7%,white);color:#172b40;text-align:left}#dest button.line.active{background:var(--line);color:white;border-color:var(--line);box-shadow:0 0 0 2px white,0 0 0 4px var(--line)}#dest button.line:hover:not(.active){background:color-mix(in srgb,var(--line) 15%,white)}#dest .linegroup{width:100%;padding:0 0 12px;border-bottom:1px solid #e2e8f0}#dest .linegroup:last-child{border-bottom:0;padding-bottom:0}.linegroup h3{font-size:13px;color:#526477;margin:0 0 8px;font-weight:700}.linegroup+.linegroup{padding-top:6px}.access{border-top:1px solid #c7dce8;margin:12px auto 0;padding:12px 8px 0;max-width:440px}.access-move{font-size:15px}.access-gate{font-size:23px;font-weight:750;margin-top:5px}.access-note{font-size:13px;margin-top:5px}.direction{margin-top:0}</style><main><header><small>OSAKA STATION / JR京都線方面</small><h1>大阪駅 8番のりば 降車ガイド</h1><p>目的地を選んで、改札とホーム上の位置を確認</p></header><section><h2>1　どちらへ向かいますか？</h2><div class="buttons" id="modes"></div><div id="categories"></div><div id="dest" class="buttons"></div><div id="choice" hidden><h2>2　編成を選択</h2><div class="buttons" id="lengths"></div></div></section><section id="trainSection" hidden><div id="result" aria-live="polite"></div><h2 class="subhead">編成内の位置</h2><svg id="train" viewBox="0 0 720 115" role="img" aria-label="編成と降車位置"></svg></section></main><script>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大阪駅 8番のりば 降車ガイド</title>
+<meta name="description" content="JR大阪駅8番のりばで降りるときの車両・ドアと改札を、目的地別に案内。梅田の全体図と大阪駅の改札・出口拡大図も確認できます。">
+<meta name="theme-color" content="#002942">
+<meta name="apple-mobile-web-app-title" content="大阪駅8番">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="大阪駅 8番のりば 降車ガイド">
+<meta property="og:description" content="目的地に近い改札と降車位置を、梅田の全体図・大阪駅の拡大図と一緒に確認。">
+<meta property="og:url" content="https://myaisr.github.io/osaka-station-guide/">
+<meta property="og:image" content="https://myaisr.github.io/osaka-station-guide/assets/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="大阪駅の大屋根と8番のりばの電車">
+<meta name="twitter:card" content="summary">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#172b40;font:15px system-ui,sans-serif}
+main{max-width:950px;margin:auto;padding:18px}
+h1{font-size:25px;margin:0}
+h2{font-size:17px}
+section{background:white;border:1px solid #dbe4ed;border-radius:16px;padding:16px;margin:14px 0}
+button{font:inherit;border:1px solid #cbd5e1;background:white;color:inherit;border-radius:9px;padding:9px;cursor:pointer}
+button.active{background:#075985;color:white;border-color:#075985}
+.buttons{display:flex;flex-wrap:wrap;gap:7px}
+svg{width:100%;height:auto}
+svg text{font-family:system-ui,sans-serif}
+small{color:#526477}
+#result{background:#eaf5fb;padding:14px;border-radius:10px;margin-top:12px}
+#result strong{font-size:21px}
+a{color:#075985}
+.legend{font-size:12px;color:#526477}
+ [hidden]{display:none!important}
+#modes button{flex:1;min-height:70px;font-weight:bold}
+#categories{margin:16px 0}
+#dest button{min-height:44px}
+button:focus-visible{outline:3px solid #e59b20}
+ #result{background:#eaf5fb;text-align:center;padding:22px 8px;margin:0 0 18px}
+.destination{font-weight:700;font-size:16px}
+.direction{font-size:13px;color:#526477;margin-top:14px}
+.numbers{display:flex;justify-content:center;align-items:baseline;gap:7px;white-space:nowrap}
+.numbers b{font-size:clamp(44px,10vw,72px);line-height:1.3;color:#075985}
+.numbers span{font-size:19px;font-weight:600}
+.subhead{font-size:14px;color:#526477}
+.doorhead{display:flex;justify-content:space-between;margin:10px 0}
+.doors{display:flex;gap:12px;background:#e2e8f0;padding:12px;border-radius:10px}
+.door{flex:1;text-align:center;border:2px solid #94a3b8;border-radius:5px;padding:12px 2px;background:white}
+.door.selected{background:#075985;color:white;border-color:#075985;font-weight:bold}
+.route{list-style:none;counter-reset:step;padding:0;margin:0}
+.route li{counter-increment:step;position:relative;padding:0 0 22px 44px;min-height:48px}
+.route li:before{content:counter(step);position:absolute;left:0;top:0;background:#075985;color:white;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:bold}
+.route li:not(:last-child):after{content:'';position:absolute;left:13px;top:30px;bottom:2px;border-left:2px solid #cbd5e1}
+.route small{display:block;margin-top:4px}
+.route li:last-child{padding-bottom:0}
+@media(max-width:480px){main{padding:10px}
+section{padding:12px}
+h1{font-size:21px}
+}
+#dest button.line{border-color:var(--line);border-left:6px solid var(--line);background:color-mix(in srgb,var(--line) 7%,white);color:#172b40;text-align:left}
+#dest button.line.active{background:var(--line);color:white;border-color:var(--line);box-shadow:0 0 0 2px white,0 0 0 4px var(--line)}
+#dest button.line:hover:not(.active){background:color-mix(in srgb,var(--line) 15%,white)}
+#dest .linegroup{width:100%;padding:0 0 12px;border-bottom:1px solid #e2e8f0}
+#dest .linegroup:last-child{border-bottom:0;padding-bottom:0}
+.linegroup h3{font-size:13px;color:#526477;margin:0 0 8px;font-weight:700}
+.linegroup+.linegroup{padding-top:6px}
+.access{border-top:1px solid #c7dce8;margin:12px auto 0;padding:12px 8px 0;max-width:440px}
+.access-move{font-size:15px}
+.access-gate{font-size:23px;font-weight:750;margin-top:5px}
+.access-note{font-size:13px;margin-top:5px}
+.direction{margin-top:0}
+:root{--navy:#002942;--teal:#007863}
+.brand{background:var(--navy);color:white}
+.brand-inner{max-width:950px;margin:auto;display:flex;align-items:center;gap:14px;padding:16px 18px}
+.brand img{border-radius:15px;flex:none}
+.brand small{display:block;color:#83efcf;font-weight:650;letter-spacing:.06em;margin-bottom:3px}
+.brand h1{letter-spacing:-.025em;line-height:1.32}
+main{padding-top:4px}
+section h2:first-child{margin-top:0}
+#categories:empty{margin:0}
+#modes button{min-height:58px}
+.map-head,.viewer-top,.viewer-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.map-head h2{margin:0}
+.expand{display:flex;align-items:center;gap:8px;color:#075985;font-weight:650;padding:8px 4px;border:0;min-height:42px}
+.expand svg{width:17px}
+.map-picker{display:flex;background:#edf2f7;padding:4px;border-radius:12px;gap:4px;margin:8px 0 12px}
+.map-picker button{flex:1;border:0;background:transparent;min-height:44px;font-weight:650;color:#3c5467}
+.map-picker [aria-pressed=true]{background:var(--navy);color:white}
+.map-preview{display:block;border-radius:10px;overflow:hidden;cursor:zoom-in;max-width:780px;margin:auto}
+.map-preview img{display:block;width:100%;height:auto}
+#gate-map{max-width:580px}
+.map-preview:focus-visible{outline:3px solid #e59b20;outline-offset:2px}
+@media(max-width:480px){
+  .brand-inner{padding:12px 10px;gap:9px}
+  .brand img{width:clamp(42px,13vw,58px);height:auto;border-radius:11px}
+  .brand h1{font-size:clamp(16px,5vw,21px)}
+  .brand small{font-size:11px;letter-spacing:.025em}
+  main{padding-top:0}
+  section{margin:10px 0}
+  .map-head{margin-top:-5px}
+  .map-picker{margin-top:5px}
+}
+html:has(#viewer[open]){overflow:hidden}
+#viewer{background:#102435;color:white;border:none;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;margin:0;padding:0;overflow:hidden;overscroll-behavior:none}
+#viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#viewer::backdrop{background:#102435}
+.viewer-top,.viewer-controls{padding:8px 16px;background:var(--navy)}
+.viewer-top{padding-top:max(8px,env(safe-area-inset-top))}
+.viewer-controls{justify-content:center;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#viewer button{background:#124460;color:white;border:1px solid #598498;padding:6px 16px;min-width:48px;height:44px;font-weight:650;touch-action:manipulation}
+#viewer button:disabled{opacity:.46;cursor:default}
+#zoom-in,#zoom-out{font-size:22px;line-height:1}
+#canvas{position:relative;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none;cursor:grab}
+#canvas:active{cursor:grabbing}
+#zoom-image{position:absolute;left:0;top:0;transform-origin:0 0;display:block;max-width:none;pointer-events:none}
+</style>
+</head>
+<body>
+<header class="brand">
+  <div class="brand-inner">
+    <img src="assets/icon-192.png" alt="" width="64" height="64">
+    <div><small>OSAKA STATION　/　JR京都線方面</small>
+    <h1>大阪駅 8番のりば 降車ガイド</h1></div>
+  </div>
+</header>
+<main>
+<section>
+  <h2>1　どちらへ向かいますか？</h2>
+  <div class="buttons" id="modes"></div>
+  <div id="categories"></div>
+  <div id="dest" class="buttons"></div>
+  <div id="choice" hidden>
+    <h2>2　編成を選択</h2>
+    <div class="buttons" id="lengths"></div>
+  </div>
+</section>
+<section id="trainSection" hidden>
+  <div id="result" aria-live="polite"></div>
+  <h2 class="subhead">編成内の位置</h2>
+  <svg id="train" viewBox="0 0 720 115" role="img" aria-label="編成と降車位置"></svg>
+</section>
+<section id="maps" aria-labelledby="maps-title">
+  <div class="map-head">
+    <h2 id="maps-title">改札・出口マップ</h2>
+    <button type="button" class="expand" aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/></svg>
+      拡大する
+    </button>
+  </div>
+  <div class="map-picker" role="group" aria-label="地図を選択">
+    <button type="button" aria-pressed="true" aria-controls="area-map">梅田全体図</button>
+    <button type="button" aria-pressed="false" aria-controls="gate-map">大阪駅拡大図</button>
+  </div>
+  <a class="map-preview" id="area-map" href="assets/osaka-umeda-plan.webp" aria-label="梅田全体図を拡大" aria-haspopup="dialog">
+    <img src="assets/osaka-umeda-plan.webp" alt="大阪駅と梅田の周辺施設、乗換駅、改札、出口番号、地下通路と歩行者デッキ" width="2880" height="3179" decoding="async">
+  </a>
+  <a class="map-preview" id="gate-map" href="assets/osaka-station-exits.webp" aria-label="大阪駅拡大図を拡大" aria-haspopup="dialog" hidden>
+    <img src="assets/osaka-station-exits.webp" alt="大阪駅の8つの改札と主な駅舎出口。左がうめきた側、右が阪神側" width="2160" height="3322" loading="lazy" decoding="async">
+  </a>
+</section>
+</main>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-top">
+    <strong id="viewer-title">改札・出口マップ</strong>
+    <button type="button" id="close-map" autofocus>閉じる</button>
+  </div>
+  <div id="canvas" tabindex="0" role="region" aria-label="地図。指やマウスで移動、ピンチまたは下のボタンで拡大縮小できます">
+    <img id="zoom-image" alt="" draggable="false">
+  </div>
+  <div class="viewer-controls">
+    <button type="button" id="zoom-out" aria-label="縮小">−</button>
+    <button type="button" id="fit-map">全体表示</button>
+    <button type="button" id="zoom-in" aria-label="拡大">＋</button>
+  </div>
+</dialog>
+<script>
 const gates={west:['西口',12,3,'後方へ進み、1階へ下る',110,280],sakura:['桜橋口',9,2,'階段で下る（中2階経由）',205,280],central:['中央口',5,3,'エスカレーターで下る（1階方面）',320,280],bridge:['連絡橋口',7,1,'エスカレーターで3階へ上る',275,245],east:['御堂筋口',2,1,'エスカレーターで1階へ下る',445,280],south:['南口',3,1,'エスカレーターで1階へ下る',405,315]};
 const places=[['KITTE大阪','west',105,360],['イノゲート大阪','west',95,215],['グラングリーン大阪','west',90,65],['グランフロント大阪','bridge',245,65],['ルクア1100','bridge',195,170],['ルクア','bridge',330,170],['ヨドバシ・LINKS','east',415,105],['阪急大阪梅田駅','east',515,55,1],['御堂筋線 梅田駅','east',505,205,1],['阪急うめだ本店','south',510,345],['大丸梅田店','central',290,350],['阪神大阪梅田駅','south',370,410,1],['阪神梅田本店','south',485,400],['谷町線 東梅田駅','south',520,465,1],['四つ橋線 西梅田駅','sakura',165,445,1],['JR東西線（北新地駅）','sakura',300,505,1],['ハービスOSAKA','sakura',85,410],['おおさか東線','west',90,135,1],['大阪環状線・JRゆめ咲線','bridge',0,0,1],['特急 はるか・くろしお','west',90,135,1],['その他のJR地上ホーム','bridge',0,0,1]];
 const groups={place:[['北・うめきた',[2,3,6]],['大阪駅直結',[1,4,5,10]],['東・阪急方面',[9]],['南・西梅田方面',[0,12,16]]],train:[['Osaka Metro',[8,13,14]],['私鉄',[7,11]],['JR',[15,17]]]};
 let mode='',category=-1,idx=-1,n=12;try{let v=Number(localStorage.getItem('osaka8-length'));if([6,8,10,12].includes(v))n=v}catch(e){};const $=id=>document.getElementById(id);const ns='http://www.w3.org/2000/svg';function el(parent,tag,attrs={},txt=''){let e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));e.textContent=txt;parent.append(e);return e}function label(p,x,y,t,attrs={}){return el(p,'text',{x,y,'text-anchor':'middle','dominant-baseline':'middle','font-size':12,fill:'#172b40',...attrs},t)}const lineColors={8:'#c51c35',13:'#80358b',14:'#0879b5',7:'#70243d',11:'#1763a5',15:'#a66b00',17:'#237b67',18:'#c83c29',19:'#53677d',20:'#53677d'};function button(parent,text,active,action,lineColor){let b=document.createElement('button');b.textContent=text;b.className=active?'active':'';if(lineColor){b.classList.add('line');b.style.setProperty('--line',lineColor)}b.setAttribute('aria-pressed',String(active));b.onclick=action;parent.append(b)}
 function render(){for(const id of ['modes','categories','dest','lengths'])$(id).replaceChildren();for(const [key,name] of [['place','駅周辺の施設'],['train','電車の乗り換え']])button($('modes'),name,mode===key,()=>{mode=key;category=-1;idx=-1;render()});if(mode==='train'){let h=document.createElement('h2');h.textContent='乗り換え先を選択';$('categories').append(h);for(const [name,ids] of [['Osaka Metro',[8,13,14]],['私鉄',[7,11]],['JR',[15,17,18,19,20]]]){let group=document.createElement('div');group.className='linegroup';let title=document.createElement('h3');title.textContent=name;group.append(title);let row=document.createElement('div');row.className='buttons';group.append(row);$('dest').append(group);ids.forEach(i=>button(row,places[i][0],idx===i,()=>{idx=i;render()},lineColors[i]))}}else if(mode){let h=document.createElement('h2');h.textContent=mode==='place'?'エリアを選択':'鉄道会社を選択';$('categories').append(h);let row=document.createElement('div');row.className='buttons';$('categories').append(row);groups[mode].forEach((g,i)=>button(row,g[0],category===i,()=>{category=i;idx=-1;render()}));if(category>=0)groups[mode][category][1].forEach(i=>button($('dest'),places[i][0],idx===i,()=>{idx=i;render()}))}for(const id of ['choice','trainSection'])$(id).hidden=idx<0;if(idx<0)return;[6,8,10,12].forEach(v=>button($('lengths'),v+'両',v===n,()=>{n=v;try{localStorage.setItem('osaka8-length',v)}catch(e){}render()}));let p=places[idx],g=gates[p[1]],offset=(12-n)/2,car=g[1]-offset,door=g[2],extra=g[3];if(car>n){car=n;door=3;extra='最後尾から後方へ'}if(car<1){car=1;door=1;extra='先頭から前方へ'}let underground=[17,19].includes(idx),internal=[18,20].includes(idx);$('result').innerHTML=`<div class="direction">京都方面行き・先頭から${n!==12?'（参考位置）':''}</div><div class="numbers"><b>${car}</b><span>両目</span><b>${door}</b><span>番ドア</span></div><div class="access"><div class="access-move">${extra}</div><div class="access-gate">${underground?'西口方面・改札内連絡通路':internal?'3階連絡橋（改札内）':g[0]}</div>${underground?'<div class="access-note">地下連絡通路・21〜24番のりば</div>':internal?`<div class="access-note">${idx===18?'1・2番のりば':'目的のホームへ下る'}</div>`:''}</div>`;let s=$('train');s.replaceChildren();label(s,12,15,'← 姫路',{'text-anchor':'start'});label(s,708,15,'京都 →',{'text-anchor':'end'});for(let j=0;j<12;j++){let slot=12-j,x=12+j*58,actual=slot-offset,occupied=actual>=1&&actual<=n;el(s,'rect',{x,y:45,width:54,height:48,rx:5,fill:occupied?'#dbeafe':'#f1f5f9',stroke:occupied?'#7da8c7':'#dbe4ed'});if(occupied){label(s,x+27,35,actual+'両目');for(let d=1;d<=3;d++){let selected=actual===car&&d===door;el(s,'rect',{x:x+5+(3-d)*16,y:52,width:12,height:34,rx:2,fill:selected?'#075985':'#9cb9ce'});if(selected)label(s,x+11+(3-d)*16,105,'▼',{fill:'#075985','font-size':16})}}}}
 
-render();</script></html>
+render();</script>
+<script>
+// The links still open the original full-resolution files without dialog support.
+(() => {
+  const picker = [...document.querySelectorAll('.map-picker button')];
+  const maps = picker.map(b => $(b.getAttribute('aria-controls')));
+  let active = 0;
+  picker.forEach((button,i) => {
+    button.onclick = () => {
+      active = i;
+      picker.forEach((b,j) => {
+        b.setAttribute('aria-pressed',String(j===active));
+        maps[j].hidden = j!==active;
+      });
+    };
+  });
+  const dialog = $('viewer'), stage = $('canvas'), picture = $('zoom-image');
+  const pointers = new Map();
+  let w=0, h=0, x=0, y=0, zoom=1;
+  const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
+  function draw(){
+    const bound = (p,size,space) => size <= space ? (space-size)/2 : clamp(p,space-size,0);
+    x = bound(x,w*zoom,stage.clientWidth);
+    y = bound(y,h*zoom,stage.clientHeight);
+    picture.style.transform = 'translate('+x+'px,'+y+'px) scale('+zoom+')';
+    $('zoom-in').disabled = zoom >= 8;
+    $('zoom-out').disabled = zoom <= 1;
+  }
+  function fit(){
+    const img = maps[active].querySelector('img');
+    const k = Math.min(stage.clientWidth/img.getAttribute('width'),stage.clientHeight/img.getAttribute('height'));
+    w = img.getAttribute('width')*k;
+    h = img.getAttribute('height')*k;
+    picture.style.width = w+'px';
+    picture.style.height = h+'px';
+    zoom=1;
+    x=y=0;
+    draw();
+  }
+  function scale(next, cx=stage.clientWidth/2, cy=stage.clientHeight/2, dx=0, dy=0){
+    next = clamp(next,1,8);
+    const ratio = next/zoom;
+    x = cx + dx - (cx-x)*ratio;
+    y = cy + dy - (cy-y)*ratio;
+    zoom = next;
+    draw();
+  }
+  function openMap(){
+    const link = maps[active];
+    if(!dialog.showModal){ location.href=link.href; return; }
+    const img = link.querySelector('img');
+    picture.alt = img.alt;
+    picture.src = link.href;
+    $('viewer-title').textContent = picker[active].textContent;
+    dialog.showModal();
+    fit();
+    scale(2);
+  }
+  maps.forEach(link => link.onclick = e => {
+    if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button>0) return;
+    e.preventDefault();
+    openMap();
+  });
+  document.querySelector('.expand').onclick = openMap;
+  $('close-map').onclick = () => dialog.close();
+  dialog.onclose = () => pointers.clear();
+  $('fit-map').onclick = fit;
+  $('zoom-in').onclick = () => scale(zoom*1.5);
+  $('zoom-out').onclick = () => scale(zoom/1.5);
+  window.addEventListener('resize',() => {
+    if(dialog.open){ pointers.clear(); fit(); }
+  });
+  function metrics(){
+    const [a,b=a] = pointers.values();
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)};
+  }
+  function point(event){
+    const rect = stage.getBoundingClientRect();
+    return {x:event.clientX-rect.left,y:event.clientY-rect.top};
+  }
+  stage.onpointerdown = e => {
+    if(e.button!==0 || pointers.size>=2) return;
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,point(e));
+  };
+  stage.onpointermove = e => {
+    if(!pointers.has(e.pointerId)) return;
+    const before = metrics();
+    pointers.set(e.pointerId,point(e));
+    const after = metrics();
+    scale(before.d>0 ? zoom*after.d/before.d : zoom,before.x,before.y,after.x-before.x,after.y-before.y);
+  };
+  stage.onpointerup = stage.onpointercancel = stage.onlostpointercapture = e => pointers.delete(e.pointerId);
+  stage.addEventListener('wheel',e => {
+    e.preventDefault();
+    const p = point(e);
+    scale(zoom*Math.exp(-clamp(e.deltaY,-100,100)*.003),p.x,p.y);
+  },{passive:false});
+  dialog.addEventListener('keydown',e => {
+    const keys = {'+':()=>scale(zoom*1.5),'=':()=>scale(zoom*1.5),'-':()=>scale(zoom/1.5),'0':fit,
+      ArrowLeft:()=>{ x+=64; draw(); },ArrowRight:()=>{ x-=64; draw(); },
+      ArrowUp:()=>{ y+=64; draw(); },ArrowDown:()=>{ y-=64; draw(); }};
+    if(!e.ctrlKey && !e.metaKey && Object.hasOwn(keys,e.key)){
+      e.preventDefault();
+      keys[e.key]();
+    }
+  });
+})();
+</script>
+</body>
+</html>
