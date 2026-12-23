@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>大阪駅 8番のりば 降車ガイド</title>
-<meta name="description" content="JR大阪駅8番のりばで降りるときの車両・ドアと改札を、目的地別に案内。梅田の全体図と大阪駅の改札・出口拡大図も確認できます。">
+<meta name="description" content="JR大阪駅8番のりばで降りるときの車両・ドアと改札を、目的地別に案内。梅田全体図と、大阪駅・泉の広場・大阪駅前ビルの拡大図で改札や地下街の出入口を確認できます。">
 <meta name="theme-color" content="#002942">
 <meta name="apple-mobile-web-app-title" content="大阪駅8番">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="大阪駅 8番のりば 降車ガイド">
-<meta property="og:description" content="目的地に近い改札と降車位置を、梅田の全体図・大阪駅の拡大図と一緒に確認。">
+<meta property="og:description" content="目的地に近い改札と降車位置を確認。大阪駅、ホワイティうめだ、ディアモール大阪周辺の拡大図も掲載。">
 <meta property="og:url" content="https://myaisr.github.io/osaka-station-guide/">
 <meta property="og:image" content="https://myaisr.github.io/osaka-station-guide/assets/icon-512.png">
 <meta property="og:image:width" content="512">
@@ -90,12 +90,15 @@ section h2:first-child{margin-top:0}
 .map-head h2{margin:0}
 .expand{display:flex;align-items:center;gap:8px;color:#075985;font-weight:650;padding:8px 4px;border:0;min-height:42px}
 .expand svg{width:17px}
-.map-picker{display:flex;background:#edf2f7;padding:4px;border-radius:12px;gap:4px;margin:8px 0 12px}
-.map-picker button{flex:1;border:0;background:transparent;min-height:44px;font-weight:650;color:#3c5467}
+.map-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#edf2f7;padding:4px;border-radius:12px;gap:4px;margin:8px 0 12px}
+.map-picker button{border:0;background:transparent;min-height:56px;padding:8px 3px;font-weight:700;color:var(--navy);line-height:1.35}
+.map-picker small{display:block;font-size:12px;font-weight:500;margin-top:2px}
 .map-picker [aria-pressed=true]{background:var(--navy);color:white}
+.map-picker [aria-pressed=true] small{color:#83efcf}
+@media(max-width:640px){.map-picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .map-preview{display:block;border-radius:10px;overflow:hidden;cursor:zoom-in;max-width:780px;margin:auto}
 .map-preview img{display:block;width:100%;height:auto}
-#gate-map{max-width:580px}
+#gate-map,#izumi-map,#diamor-map{max-width:580px}
 .map-preview:focus-visible{outline:3px solid #e59b20;outline-offset:2px}
 @media(max-width:480px){
   .brand-inner{padding:12px 10px;gap:9px}
@@ -155,14 +158,22 @@ html:has(#viewer[open]){overflow:hidden}
     </button>
   </div>
   <div class="map-picker" role="group" aria-label="地図を選択">
-    <button type="button" aria-pressed="true" aria-controls="area-map">梅田全体図</button>
-    <button type="button" aria-pressed="false" aria-controls="gate-map">大阪駅拡大図</button>
+    <button type="button" aria-pressed="true" aria-controls="area-map"><span>梅田全体図</span><small>地下鉄・地下街の出口</small></button>
+    <button type="button" aria-pressed="false" aria-controls="gate-map"><span>大阪駅拡大図</span><small>JRの改札・駅舎出口</small></button>
+    <button type="button" aria-pressed="false" aria-controls="izumi-map"><span>泉の広場</span><small>ホワイティうめだ</small></button>
+    <button type="button" aria-pressed="false" aria-controls="diamor-map"><span>大阪駅前ビル</span><small>ディアモール大阪</small></button>
   </div>
-  <a class="map-preview" id="area-map" href="assets/osaka-umeda-plan.webp" aria-label="梅田全体図を拡大" aria-haspopup="dialog">
-    <img src="assets/osaka-umeda-plan.webp" alt="大阪駅と梅田の周辺施設、乗換駅、改札、出口番号、地下通路と歩行者デッキ" width="2880" height="3179" decoding="async">
+  <a class="map-preview" id="area-map" href="assets/osaka-umeda-plan.webp?v=20261223" aria-label="梅田全体図を拡大" aria-haspopup="dialog">
+    <img src="assets/osaka-umeda-plan.webp?v=20261223" alt="大阪駅と梅田の改札、地下鉄3駅と地下街の出入口、ビルへの接続と歩行者デッキ。東梅田駅の6・7号出入口は閉鎖中" width="3640" height="3756" decoding="async">
   </a>
   <a class="map-preview" id="gate-map" href="assets/osaka-station-exits.webp" aria-label="大阪駅拡大図を拡大" aria-haspopup="dialog" hidden>
     <img src="assets/osaka-station-exits.webp" alt="大阪駅の8つの改札と主な駅舎出口。左がうめきた側、右が阪神側" width="2160" height="3322" loading="lazy" decoding="async">
+  </a>
+  <a class="map-preview" id="izumi-map" href="assets/izumi-exits.webp" aria-label="泉の広場の地図を拡大" aria-haspopup="dialog" hidden>
+    <img src="assets/izumi-exits.webp" alt="ホワイティうめだ東側の階段とビル接続口。泉の広場の北西にM9、北東にM10、南西にM13、南東にM14。梅田駅13番、東梅田駅1番出口方面から地下街へ" width="2160" height="2960" loading="lazy" decoding="async">
+  </a>
+  <a class="map-preview" id="diamor-map" href="assets/diamor-exits.webp" aria-label="大阪駅前ビルの地図を拡大" aria-haspopup="dialog" hidden>
+    <img src="assets/diamor-exits.webp" alt="ディアモール大阪の円形広場から北新地駅までのD・E系統の出入口。大阪駅前第1〜4ビルへは西梅田駅7-A、東梅田駅8番出口方面" width="2160" height="2960" loading="lazy" decoding="async">
   </a>
 </section>
 </main>
@@ -240,7 +251,7 @@ render();</script>
     const img = link.querySelector('img');
     picture.alt = img.alt;
     picture.src = link.href;
-    $('viewer-title').textContent = picker[active].textContent;
+    $('viewer-title').textContent = picker[active].querySelector('span').textContent;
     dialog.showModal();
     fit();
     scale(2);
