@@ -134,6 +134,7 @@ html:has(#viewer[open]){overflow:hidden}
   </div>
 </header>
 <main>
+<p id="offline-status" class="subhead" role="status">オフライン用に案内と地図を保存しています…</p>
 <section>
   <h2>1　どちらへ向かいますか？</h2>
   <div class="buttons" id="modes"></div>
@@ -305,6 +306,40 @@ render();</script>
       keys[e.key]();
     }
   });
+})();
+</script>
+<script>
+(() => {
+  const status = document.getElementById('offline-status');
+  if (!('serviceWorker' in navigator) || !('caches' in window)) {
+    status.textContent = 'このブラウザではオフライン保存は使えません。';
+    return;
+  }
+  const sw = navigator.serviceWorker;
+  const cacheName = 'osaka-station-guide-offline-v1';
+  let saved = false;
+  const refresh = async () => {
+    if (!sw.controller) return;
+    if (!(await caches.match(new URL('index.html', location.href).href, {cacheName}))) return;
+    saved = true;
+    status.textContent = 'オフライン利用の準備完了（案内・地図4枚）';
+  };
+  const unavailable = () => {
+    if (!saved) status.textContent = 'オフライン保存がまだできていません。通信できる場所で開き直してください。';
+  };
+  const check = () => refresh().catch(unavailable);
+  sw.addEventListener('controllerchange', check);
+  check();
+  sw.register('./sw.js', {scope: './', updateViaCache: 'none'}).then(registration => {
+    const observe = worker => worker?.addEventListener('statechange', () => {
+      if (worker.state === 'redundant') unavailable();
+      if (worker.state === 'activated') check();
+    });
+    observe(registration.installing);
+    registration.addEventListener('updatefound', () => observe(registration.installing));
+    check();
+    setTimeout(() => { if (!saved) unavailable(); }, 20000);
+  }).catch(unavailable);
 })();
 </script>
 </body>
